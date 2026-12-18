@@ -875,8 +875,22 @@
     const diffButtons = document.querySelectorAll('.diff-btn');
 
     /* ==========================================================================
-       4. SUBTLE WEB AUDIO API SOUND EFFECTS (Match, Mistake, Win ONLY)
+       4. SUBTLE WEB AUDIO API SOUND EFFECTS (Match, Mistake, Win ONLY) & SPEECH
        ========================================================================== */
+    function speakColour(name) {
+      if (!isSoundEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(name);
+        utterance.lang = 'en-GB';
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        // Ignore speech synthesis restrictions silently
+      }
+    }
+
     function getAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1102,6 +1116,10 @@
       cardEl.classList.add('is-flipped');
       cardEl.setAttribute('aria-label', cardData.name);
 
+      if (cardData.type === 'word') {
+        speakColour(cardData.name);
+      }
+
       flippedCards.push({ index, cardEl, data: cardData });
 
       if (flippedCards.length === 1) {
@@ -1265,6 +1283,7 @@
         `;
 
         const handleQuizTap = () => {
+          speakColour(colour.name);
           if (!quizTargetColor) return;
           if (colour.id === quizTargetColor.id) {
             playSubtleSound('match');
